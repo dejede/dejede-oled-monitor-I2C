@@ -37,9 +37,67 @@ Tambahan: efek transisi antar scene, tema terbalik, putar 180&deg;, dan redup ot
 
 ## Tampilan
 
+Tiap gambar di bawah adalah satu pilihan tampilan yang bisa dipilih di LuCI. Scene Utama dan Cuaca juga punya opsi **cycle** yang berganti layout otomatis.
+
 <div align="center">
 
-![Preview semua scene](preview/semua_scene.png)
+### &#128246; Scene Utama
+
+<table>
+<tr>
+<td align="center"><img src="preview/utama_classic.png" width="240"><br><b>Classic</b><br><sub>Teks kecepatan UP/DWN + panah animasi</sub></td>
+<td align="center"><img src="preview/utama_big.png" width="240"><br><b>Big</b><br><sub>Angka sinyal besar, panah animasi</sub></td>
+<td align="center"><img src="preview/utama_hud.png" width="240"><br><b>HUD</b><br><sub>Gauge busur sinyal dan bar UP/DN</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="preview/utama_graph.png" width="240"><br><b>Graph</b><br><sub>Grafik garis UP dan DOWN</sub></td>
+<td align="center"><img src="preview/utama_meter.png" width="240"><br><b>Meter</b><br><sub>VU meter bersegmen + peak hold</sub></td>
+<td align="center"><img src="preview/utama_radar.png" width="240"><br><b>Radar</b><br><sub>Radar berputar, target = kekuatan sinyal</sub></td>
+</tr>
+</table>
+
+### &#127780; Scene Cuaca
+
+<table>
+<tr>
+<td align="center"><img src="preview/cuaca_classic.png" width="240"><br><b>Classic</b><br><sub>Ikon cuaca, suhu besar, kelembapan dan angin</sub></td>
+<td align="center"><img src="preview/cuaca_anim.png" width="240"><br><b>Anim</b><br><sub>Ikon cuaca bergerak</sub></td>
+<td align="center"><img src="preview/cuaca_emoji.png" width="240"><br><b>Emoji</b><br><sub>Wajah ekspresif + tips cuaca bergantian</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="preview/cuaca_detail.png" width="240"><br><b>Detail</b><br><sub>Daftar suhu, lembab, angin, terasa</sub></td>
+<td align="center"><img src="preview/cuaca_forecast.png" width="240"><br><b>Forecast</b><br><sub>Prakiraan 3 jam, hujan, UV, matahari</sub></td>
+<td align="center"><img src="preview/cuaca_full.png" width="240"><br><b>Full</b><br><sub>Wajah emoji + rincian lengkap</sub></td>
+</tr>
+</table>
+
+### &#128292; Scene Running Text
+
+<table>
+<tr>
+<td align="center"><img src="preview/teks_plain.png" width="240"><br><b>Plain</b><br><sub>Teks besar polos + bar progress</sub></td>
+<td align="center"><img src="preview/teks_cyber.png" width="240"><br><b>Cyber</b><br><sub>Equalizer, bingkai, efek glitch</sub></td>
+<td align="center"><img src="preview/teks_matrix.png" width="240"><br><b>Matrix</b><br><sub>Hujan karakter digital</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="preview/teks_scanner.png" width="240"><br><b>Scanner</b><br><sub>Sinar pemindai membalik warna teks</sub></td>
+<td align="center"><img src="preview/teks_wave.png" width="240"><br><b>Wave</b><br><sub>Teks bergelombang + gelombang sinus</sub></td>
+<td></td>
+</tr>
+</table>
+
+### &#128338; Jam, &#128421; Info Router &amp; &#128332; Jadwal Salat
+
+<table>
+<tr>
+<td align="center"><img src="preview/jam.png" width="240"><br><b>Jam</b><br><sub>Jam besar, detik, tanggal, bar progres detik</sub></td>
+<td align="center"><img src="preview/info_router.png" width="240"><br><b>Info Router</b><br><sub>CPU, RAM, suhu, uptime, load, jumlah perangkat</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="preview/salat_berikutnya.png" width="240"><br><b>Salat Berikutnya</b><br><sub>Nama salat, jam, dan hitung mundur</sub></td>
+<td align="center"><img src="preview/salat_jadwal.png" width="240"><br><b>Jadwal Salat</b><br><sub>6 waktu harian, yang berikutnya ditandai</sub></td>
+</tr>
+</table>
 
 <sub>Gambar dibuat dengan data contoh. Bentuk huruf di router bisa sedikit berbeda.</sub>
 
