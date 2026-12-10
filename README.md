@@ -1,302 +1,211 @@
-# 🚀 dejede-oled-monitor-I2C
+<div align="center">
 
-[![Dejede Badge](https://img.shields.io/badge/DEJEDE_%7C_%2B6285236578999-5C765D?style=flat&logo=whatsapp&logoColor=white&labelColor=3F4F40)](https://wa.me/6285236578999)
-![OpenWrt](https://img.shields.io/badge/OpenWrt-23.x%20--%2025.x-1b4b34?logo=openwrt&logoColor=white)
+# &#128223; Dejede OLEDMON
+
+**Monitor router OpenWrt di layar OLED mungil 128x64, diatur langsung dari LuCI**
+
+![OpenWrt](https://img.shields.io/badge/OpenWrt-23.05%20%7C%2024.10-00B5E2?logo=openwrt&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.x-3776ab?logo=python&logoColor=white)
+![OLED](https://img.shields.io/badge/OLED-SSD1306%20128x64-111111)
+![Versi](https://img.shields.io/badge/versi-1.0.0--1-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-stable-brightgreen)
 
-> Utilitas monitoring koneksi internet seluler *real-time* dengan animasi visual dinamis untuk router **OpenWrt** Anda, menggunakan layar **LCD OLED 0.96" I2C (128x64)** dan integrasi modem **Dell DW5821e (ModemManager)**.
+[Apa ini?](#apa-ini) &middot; [Tampilan](#tampilan) &middot; [Instalasi](#instalasi) &middot; [Pengaturan](#pengaturan) &middot; [Masalah umum](#masalah-umum)
 
-**Dejede OLEDMON** kini dilengkapi halaman pengaturan **LuCI**: ganti running text, lokasi cuaca, tema, tata letak, transisi, dan durasi tiap scene langsung dari browser, tanpa edit file dan tanpa restart.
+</div>
 
 ---
 
-## ✨ Fitur
+## Apa ini?
 
-| | Fitur | Keterangan |
+**Dejede OLEDMON** (`luci-app-oled-monitor`) adalah aplikasi untuk router **OpenWrt** yang menampilkan informasi di layar **OLED SSD1306 0.96 inci I2C**: sinyal modem, kecepatan internet, cuaca, jadwal salat, jam, kondisi router, dan teks promosi berjalan.
+
+Semua diatur dari browser lewat **Services &rarr; Dejede OLEDMON**. Perubahan dibaca otomatis dalam &plusmn;2 detik, tanpa restart.
+
+| | Scene | Isi |
 |---|---|---|
-| 📶 | **Monitor modem** | Kekuatan sinyal (bar + persen), operator, band LTE/CA, suhu chip modem |
-| 📈 | **Grafik jaringan** | Line chart **Upload** dan **Download** terpisah, atau tampilan klasik angka UP/DWN |
-| 🌤️ | **Cuaca** | Ikon animasi sederhana, suhu, kelembapan, angin, dan suhu terasa (Open-Meteo, tanpa API key) |
-| 🔤 | **Running text** | Teks berjalan di scene utama dan scene layar penuh bergaya cyberpunk (equalizer, glitch, progress bar) |
-| 🎞️ | **Transisi antar scene** | Geser (4 arah), wipe, buka dari tengah, kerai, dissolve, atau acak |
-| 🎨 | **Tema & tata letak** | Normal / terbalik, kecerahan, putar 180°, beberapa layout per scene |
-| 🖥️ | **Kontrol LuCI** | Semua pengaturan lewat *Services → Dejede OLEDMON*, berlaku otomatis dalam ±2 detik |
-| 🛡️ | **Ringan & tahan banting** | Single instance, retry saat bus I2C belum siap, backoff saat modem error, auto-respawn |
+| &#128246; | **Utama** | Sinyal, operator, band, suhu modem, kecepatan UP/DOWN, running text. 6 tata letak |
+| &#127780; | **Cuaca** | Suhu, kelembapan, angin, prakiraan, ikon animasi dan emoji. 6 tata letak |
+| &#128292; | **Running Text** | Teks layar penuh, 5 gaya. Scene berganti setelah teks selesai lewat |
+| &#128338; | **Jam** | Jam dan tanggal |
+| &#128421; | **Info Router** | CPU, RAM, suhu, uptime, load, jumlah perangkat |
+| &#128332; | **Jadwal Salat** | Waktu salat berikutnya dan jadwal harian |
 
-### 🔁 Alur scene
-
-```mermaid
-flowchart LR
-    A["📶 Utama<br/>default 60 dtk"] -->|transisi| B["🌤️ Cuaca<br/>default 20 dtk"]
-    B -->|transisi| C["🔤 Running Text<br/>default 15 dtk"]
-    C -->|transisi| A
-```
-
-Scene yang dinonaktifkan dilewati. Scene cuaca otomatis dilewati selama data cuaca belum tersedia.
+Tambahan: efek transisi antar scene, tema terbalik, putar 180&deg;, dan redup otomatis di malam hari.
 
 ---
 
-## 🧰 Kebutuhan
+## Tampilan
 
-**Perangkat keras**
-- Router OpenWrt dengan bus I2C yang bisa diakses (hardware atau `i2c-gpio`)
-- OLED **SSD1306 0.96" 128x64** I2C (alamat umum `0x3C`)
-- Modem seluler berbasis ModemManager (diuji dengan **Dell DW5821e**)
+<div align="center">
 
-**Perangkat lunak**
-- OpenWrt 23.x atau lebih baru dengan LuCI
-- `python3`, `python3-pillow`, dan library **luma.oled**
-- Driver I2C kernel dan `i2c-tools` (untuk pengecekan)
-- `modeminfo` (perintah yang dipakai skrip untuk membaca data modem)
-- Akses internet dari router (untuk data cuaca)
+![Preview semua scene](preview/semua_scene.png)
 
-> Nama paket dan driver I2C bergantung pada target/perangkat Anda. Contoh di bawah adalah titik awal, sesuaikan dengan firmware Anda.
+<sub>Gambar dibuat dengan data contoh. Bentuk huruf di router bisa sedikit berbeda.</sub>
+
+</div>
 
 ---
 
-## 📦 Instalasi
+## Kebutuhan
 
-### 1) Siapkan dependensi
+| Perangkat keras | Perangkat lunak |
+|---|---|
+| Router OpenWrt dengan bus I2C | OpenWrt 23.05 / 24.10 dengan LuCI |
+| OLED SSD1306 128x64 I2C (`0x3C`) | `python3`, `python3-pillow`, `luma.oled` |
+| Modem seluler (diuji: Dell DW5821e) | Driver I2C dan `modeminfo` |
 
-OpenWrt 23.05 / 24.10 (`opkg`):
+> [!IMPORTANT]
+> Bawaan program memakai **bus I2C nomor 2**, alamat **0x3C**, dan interface **wwan0**. Jika router Anda berbeda, ubah `I2C_PORT`, `I2C_ADDRESS`, atau `NET_IFACE` di bagian atas `/usr/bin/oled_monitor.py`.
+
+---
+
+## Instalasi
+
+### Langkah 1: pasang dependensi di router
 
 ```sh
+ssh root@192.168.1.1
+
 opkg update
 opkg install python3 python3-pip python3-pillow i2c-tools kmod-i2c-core kmod-i2c-algo-bit
-```
-
-OpenWrt 25.x (`apk`):
-
-```sh
-apk update
-apk add python3 python3-pip python3-pillow i2c-tools kmod-i2c-core kmod-i2c-algo-bit
-```
-
-Pasang library OLED (tidak tersedia di feed resmi):
-
-```sh
 pip3 install luma.oled
 ```
 
-Cek bahwa OLED terdeteksi (ganti `2` sesuai nomor bus I2C Anda):
+### Langkah 2: cek OLED terdeteksi
 
 ```sh
 i2cdetect -y 2     # alamat 3c harus muncul
 ```
 
-### 2) Pasang Dejede OLEDMON
+### Langkah 3: kirim paket ke router
 
-**Cara A: skrip instal (paling mudah, tanpa SDK)**
-
-```sh
-git clone https://github.com/<username>/dejede-oled-monitor.git
-scp -r dejede-oled-monitor root@192.168.1.1:/tmp/
-ssh root@192.168.1.1 "sh /tmp/dejede-oled-monitor/install.sh"
-```
-
-Skrip akan:
-1. memasang `oled_monitor.py` ke `/usr/bin/`
-2. memasang halaman LuCI dan hak akses (ACL)
-3. memasang init script bila belum ada
-4. memasang konfigurasi default (konfigurasi lama dicadangkan ke `/etc/config/oled_monitor.bak`)
-5. mengaktifkan dan menjalankan layanan
-
-**Cara B: build sebagai paket `.ipk` / `.apk`**
-
-Letakkan folder ini di feed LuCI pada buildroot (`feeds/luci/applications/luci-app-oled-monitor`), lalu:
+Jalankan di **PC**, dari folder proyek:
 
 ```sh
-make package/luci-app-oled-monitor/compile
+scp -O dist/luci-app-oled-monitor_1.0.0-1_all.ipk root@192.168.1.1:/tmp/
 ```
 
-**Cara C: manual**
+### Langkah 4: pasang paket
+
+Jalankan di **router**:
 
 ```sh
-cp root/usr/bin/oled_monitor.py /usr/bin/ && chmod +x /usr/bin/oled_monitor.py
-cp root/etc/init.d/oled_monitor /etc/init.d/ && chmod +x /etc/init.d/oled_monitor
-cp root/etc/config/oled_monitor /etc/config/
-cp root/usr/share/luci/menu.d/*.json /usr/share/luci/menu.d/
-cp root/usr/share/rpcd/acl.d/*.json /usr/share/rpcd/acl.d/
-mkdir -p /www/luci-static/resources/view/oled_monitor
-cp htdocs/luci-static/resources/view/oled_monitor/settings.js /www/luci-static/resources/view/oled_monitor/
-rm -rf /tmp/luci-indexcache /tmp/luci-modulecache
-/etc/init.d/rpcd restart
-/etc/init.d/oled_monitor enable && /etc/init.d/oled_monitor start
+opkg install --force-reinstall /tmp/luci-app-oled-monitor_1.0.0-1_all.ipk
 ```
 
-### 3) Buka LuCI
+Layanan otomatis diaktifkan dan dijalankan.
 
-**Services → Dejede OLEDMON**. Jika menu belum muncul, logout lalu login ulang atau refresh dengan `Ctrl+F5`.
+### Langkah 5: buka LuCI
+
+Masuk ke **Services &rarr; Dejede OLEDMON**, lalu tekan `Ctrl+F5`. Jika menu belum muncul, logout dan login lagi.
+
+<details>
+<summary><b>Cara lain: tanpa paket .ipk (install.sh)</b></summary>
+
+Salin folder proyek ke router, lalu jalankan skripnya:
+
+```sh
+scp -O -r . root@192.168.1.1:/tmp/oledmon
+ssh root@192.168.1.1 "sh /tmp/oledmon/install.sh"
+```
+
+Catatan: `install.sh` tidak menimpa init script yang sudah ada.
+</details>
+
+> [!NOTE]
+> OpenWrt 25.x memakai `apk`, sehingga file `.ipk` tidak bisa dipasang di sana.
 
 ---
 
-## ⚙️ Pengaturan di LuCI
+## Pengaturan
 
 | Bagian | Yang bisa diatur |
 |---|---|
-| **Status layanan** | Start / Stop / Restart, log terakhir |
-| **Tema & Transisi** | Tema normal/terbalik, kecerahan 0–255, putar 180°, efek dan lama transisi (0–2000 ms) |
-| **Scene Utama** | Aktif/nonaktif, durasi, layout (klasik / grafik), isi dan kecepatan running text |
-| **Scene Cuaca** | Aktif/nonaktif, durasi, layout (klasik / rinci), kota, lat/lon, tombol **Cari lokasi**, satuan °C/°F, interval update |
-| **Scene Running Text** | Aktif/nonaktif, durasi, gaya (cyberpunk / polos), 3 bagian teks, kecepatan, efek glitch |
+| **Status layanan** | Start, Stop, Restart, pindah scene, log |
+| **Tema & Transisi** | Tema, kecerahan, putar 180&deg;, efek transisi, redup malam |
+| **Scene Utama** | Durasi, tata letak, isi dan kecepatan running text |
+| **Scene Cuaca** | Durasi, tata letak, kota atau lat/lon, satuan, interval update |
+| **Scene Running Text** | Durasi minimal, gaya, 3 bagian teks, kecepatan, glitch |
+| **Jam & Info Router** | Aktif/nonaktif dan durasi |
+| **Jadwal Salat** | Aktif/nonaktif, durasi, metode (default Kemenag RI) |
 
-### ⏱️ Nilai default
-
-| Scene | Durasi |
-|---|---|
-| Utama | **60 detik** (1 menit) |
-| Cuaca | **20 detik** |
-| Running text | **15 detik** |
-
-Transisi default: **geser kiri, 600 ms**.
-
----
-
-## 🛠️ Konfigurasi manual (UCI)
-
-File: `/etc/config/oled_monitor`. Perubahan dibaca otomatis tanpa restart.
-
-```uci
-config global 'global'
-	option theme 'normal'          # normal | inverted
-	option contrast '255'          # 0-255
-	option flip '0'                # 1 = putar 180 derajat
-	option transition 'slide_left' # none | random | slide_left | slide_right | slide_up
-	                               # | slide_down | wipe | open | blinds | dissolve
-	option transition_ms '600'
-
-config scene 'main'
-	option enable '1'
-	option duration '60'
-	option layout 'classic'        # classic | graph
-	option marquee '1'
-	option text '>> DEJEDE : 085236578999 - PHOTO & VIDEO SERVICES <<'
-	option speed '40'
-
-config scene 'weather'
-	option enable '1'
-	option duration '20'
-	option layout 'classic'        # classic | detail
-	option city 'Jakarta'
-	option lat ''                  # opsional, mengalahkan pencarian nama kota
-	option lon ''
-	option unit 'c'                # c | f
-	option refresh '15'            # menit
-
-config scene 'ticker'
-	option enable '1'
-	option duration '15'
-	option style 'cyber'           # cyber | plain
-	option text1 'DEJEDE'
-	option text2 'PHOTO & VIDEO'
-	option text3 '085236578999'
-	option speed '50'
-	option glitch '1'
-```
+Durasi bawaan: Utama **60 dtk**, Cuaca **20 dtk**, Running Text **15 dtk**, lainnya **10 dtk**.
 
 Contoh lewat terminal:
 
 ```sh
-uci set oled_monitor.main.text='Selamat datang di Dejede'
 uci set oled_monitor.weather.city='Bogor'
+uci set oled_monitor.ticker.text1='DEJEDE'
 uci commit oled_monitor
 ```
 
 ---
 
-## 🧯 Pemecahan masalah
+## Masalah umum
 
 <details>
-<summary><b>OLED tidak menyala / "OLED tidak terdeteksi"</b></summary>
+<summary><b>OLED tidak menyala</b></summary>
 
-- Jalankan `i2cdetect -y <bus>` dan pastikan alamat `3c` muncul.
-- Sesuaikan `I2C_PORT` dan `I2C_ADDRESS` di bagian atas `/usr/bin/oled_monitor.py`.
-- Periksa kabel SDA/SCL, VCC, dan GND, serta modul kernel I2C.
+- Pastikan `i2cdetect -y <bus>` menampilkan `3c`.
+- Periksa kabel SDA, SCL, VCC, GND.
+- Sesuaikan `I2C_PORT` di `/usr/bin/oled_monitor.py`.
 </details>
 
 <details>
-<summary><b>Data sinyal tampil "NO DATA" atau "NO MODEMINFO"</b></summary>
+<summary><b>Tampil NO DATA atau NO MODEMINFO</b></summary>
 
-- Pastikan perintah `modeminfo` ada dan menghasilkan JSON: jalankan `modeminfo` di terminal.
-- Pastikan ModemManager mengenali modem: `mmcli -L`.
+Jalankan `modeminfo` di terminal dan pastikan keluarannya JSON.
 </details>
 
 <details>
-<summary><b>Cuaca tidak muncul atau tidak sesuai</b></summary>
+<summary><b>Cuaca atau jadwal salat tidak muncul</b></summary>
 
-- Scene cuaca otomatis dilewati sampai data pertama berhasil diambil (sekitar 20 detik setelah layanan mulai).
-- Pastikan router punya internet. Data cuaca berasal dari Open-Meteo, yaitu perkiraan model per kotak peta, bukan pengamatan stasiun.
-- Lihat log: `tail /var/log/oled_monitor.log`. Setiap pengambilan cuaca mencatat koordinat dan nilai mentahnya.
-- Jika `lat` dan `lon` diisi, koordinat itu yang dipakai; nama kota hanya menjadi judul.
+Keduanya butuh internet dan dilewati sampai data pertama berhasil diambil.
 </details>
 
 <details>
-<summary><b>Menu LuCI tidak muncul</b></summary>
+<summary><b>Melihat log</b></summary>
 
 ```sh
-rm -rf /tmp/luci-indexcache /tmp/luci-modulecache
-/etc/init.d/rpcd restart
+tail -f /var/log/oled_monitor.log
+/etc/init.d/oled_monitor restart
+```
+</details>
+
+---
+
+## Untuk pengembang
+
+```sh
+python tools/preview_scenes.py   # buat ulang gambar preview (butuh Pillow)
+python tools/build_ipk.py        # build paket .ipk ke folder dist/
 ```
 
-Lalu logout dan login kembali.
-</details>
+Versi paket diambil dari `PKG_VERSION` dan `PKG_RELEASE` di `Makefile`.
 
-<details>
-<summary><b>Transisi terlihat patah-patah</b></summary>
+| Folder | Isi |
+|---|---|
+| `htdocs/` | Halaman LuCI |
+| `root/` | Program, init script, konfigurasi |
+| `tools/` | Skrip preview dan build |
+| `preview/` | Gambar semua scene |
+| `dist/` | Hasil build `.ipk` |
 
-Bus I2C 100 kHz membatasi jumlah frame per detik. Naikkan kecepatan bus I2C ke 400 kHz bila perangkat Anda mendukung.
-</details>
-
-Perintah berguna:
+## Uninstall
 
 ```sh
-/etc/init.d/oled_monitor restart      # restart layanan
-logread -e oled                       # log sistem
-tail -f /var/log/oled_monitor.log     # log aplikasi
+opkg remove luci-app-oled-monitor
 ```
 
 ---
 
-## 🗂️ Struktur repo
+<div align="center">
 
-```
-dejede-oled-monitor/
-├── Makefile                                  # paket luci-app-oled-monitor
-├── install.sh                                # pemasang cepat
-├── root/
-│   ├── etc/config/oled_monitor               # konfigurasi default
-│   ├── etc/init.d/oled_monitor               # init script (procd)
-│   ├── usr/bin/oled_monitor.py               # program utama
-│   └── usr/share/
-│       ├── luci/menu.d/...json               # menu LuCI
-│       └── rpcd/acl.d/...json                # hak akses LuCI
-└── htdocs/luci-static/resources/view/oled_monitor/settings.js
-```
-
----
-
-## 🗑️ Uninstall
-
-```sh
-/etc/init.d/oled_monitor stop && /etc/init.d/oled_monitor disable
-rm -f /usr/bin/oled_monitor.py /etc/init.d/oled_monitor /etc/config/oled_monitor
-rm -f /usr/share/luci/menu.d/luci-app-oled-monitor.json /usr/share/rpcd/acl.d/luci-app-oled-monitor.json
-rm -rf /www/luci-static/resources/view/oled_monitor
-/etc/init.d/rpcd restart
-```
-
----
-
-## 🙌 Kontribusi & dukungan
-
-Saran, laporan bug, dan pull request sangat diterima. Untuk pertanyaan atau layanan lain, hubungi:
+**DEJEDE** &middot; Photo & Video Services
 
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-%2B6285236578999-25D366?logo=whatsapp&logoColor=white)](https://wa.me/6285236578999)
 
-**DEJEDE** · Photo & Video Services
+<sub>Lisensi MIT &middot; Data cuaca oleh <a href="https://open-meteo.com/">Open-Meteo</a> &middot; Jadwal salat oleh <a href="https://aladhan.com/">Aladhan</a></sub>
 
-## 📄 Lisensi
-
-Dirilis di bawah lisensi [MIT](LICENSE). Data cuaca oleh [Open-Meteo](https://open-meteo.com/).
+</div>
